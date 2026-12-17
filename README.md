@@ -43,3 +43,30 @@ Each part of the system, the law and article it supports, and where to find the 
 
 - The audit log detects changes and deletions in the middle of the log. If the last entries are removed from the end of the file, the chain alone does not detect it. A real system would also store the latest hash somewhere separate.
 - Access tokens and the review queue are kept in memory, because this is a prototype.
+
+## How to run
+
+You need Python 3.12.
+
+```bash
+git clone https://github.com/drenbuqa/Smart-Credit-Scoring.git
+cd Smart-Credit-Scoring
+python3.12 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python -m pytest
+```
+
+All tests should pass. To run only the compliance tests, use `python -m pytest tests/compliance -v`.
+
+The audit log needs a secret key to pseudonymise customer ids. In real use it is read from the environment variable `AUDIT_PSEUDONYM_KEY` and is never stored in the code. The tests use their own test key.
+
+## What each pattern does
+
+1. **Decision audit log.** Records every decision in a chain where each entry contains the hash of the one before. A changed or deleted entry in the middle is detected. Customers are stored as pseudonyms and inputs only as hashes.
+2. **Human review queue.** Sends decisions to a person when confidence is low, when the customer contests, when the decision is a decline, or when it is picked in a small random sample of approvals. A person must write a reason, and a case cannot be closed twice. Every outcome is written to the audit log.
+3. **Data export API.** Lets a customer download all their data as JSON. Only the owner of the access token can export their data, exports are limited to 3 per hour, and every attempt is logged.
+
+## Step 4. Automated check in CI
+
+The GitHub Actions workflow in `.github/workflows/ci.yml` runs automatically on pull requests. It has two jobs. The first runs all tests. The second runs only the compliance tests in `tests/compliance`, so a broken legal rule shows up as its own failed check.
