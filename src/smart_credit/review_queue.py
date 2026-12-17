@@ -106,6 +106,10 @@ class ReviewQueue:
     def pending(self) -> list[ReviewItem]:
         return [item for item in self._items if item.status == "pending"]
 
+    def items_for(self, customer_id: str) -> list[ReviewItem]:
+        """All review cases, open or closed, that belong to one customer."""
+        return [item for item in self._items if item.decision.customer_id == customer_id]
+
     def get(self, item_id: int) -> ReviewItem:
         for item in self._items:
             if item.item_id == item_id:

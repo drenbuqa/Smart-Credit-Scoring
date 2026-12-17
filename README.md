@@ -30,6 +30,7 @@ Each part of the system, the law and article it supports, and where to find the 
 | Data export API | GDPR Art 15 (access) and Art 20 (portability), Data Act Art 4 and 5 as a design guide | `src/smart_credit/data_export.py` | `tests/compliance/test_data_export.py` |
 | Decision with main factors | GDPR Art 15(1)(h) (meaningful information about the logic) | `src/smart_credit/decision.py` | `tests/test_baseline.py` |
 | Baseline scorecard | GDPR Art 22 (transparent, rule based decision) | `src/smart_credit/baseline.py` | `tests/test_baseline.py` |
+| Whole flow wired together (score, review, log, export) | AI Act Art 12 and 14, GDPR Art 15 and 22 | `src/smart_credit/pipeline.py` | `tests/compliance/test_pipeline.py` |
 | Compliance check in CI | Supports AI Act Art 17 (quality management and testing) | `.github/workflows/ci.yml` | `tests/compliance/` |
 
 ## What the tests prove
@@ -69,4 +70,8 @@ The audit log needs a secret key to pseudonymise customer ids. In real use it is
 
 ## Step 4. Automated check in CI
 
-The GitHub Actions workflow in `.github/workflows/ci.yml` runs automatically on pull requests. It has two jobs. The first runs all tests. The second runs only the compliance tests in `tests/compliance`, so a broken legal rule shows up as its own failed check.
+The GitHub Actions workflow in `.github/workflows/ci.yml` runs automatically on every push and pull request. It has two jobs. The first runs all tests. The second runs only the compliance tests in `tests/compliance`, so a broken legal rule shows up as its own failed check.
+
+## Demo
+
+Run `python demo.py` to see the whole system work. It scores four applications, sends three of them to a person, lets a person decide two of them with a written reason, exports one customer's own data, refuses an export for another customer's data, and prints the audit log with its chain check. The code is in `src/smart_credit/pipeline.py` and `src/smart_credit/demo.py`.
