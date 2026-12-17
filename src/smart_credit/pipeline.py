@@ -45,3 +45,7 @@ class LoanReviewSystem:
     def export_my_data(self, *, token: str, customer_id: str) -> str:
         """All data held about a customer, as JSON. Only the customer themselves may ask."""
         return self._exports.export(token=token, subject_id=customer_id)
+
+    def export_for_token(self, token: str) -> str:
+        """All data held about whoever owns this token, as JSON. Used by the web endpoint."""
+        return self._exports.export_for_token(token)

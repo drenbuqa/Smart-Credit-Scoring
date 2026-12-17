@@ -87,3 +87,20 @@ def test_every_entry_has_a_future_retention_date(tmp_path):
         now=datetime(2026, 12, 17, tzinfo=timezone.utc),
     )
     assert entry["retention_until"] > "2026-12-17"
+
+
+def test_rewriting_an_entry_and_its_own_hash_still_breaks_the_chain(tmp_path):
+    """A forger who fixes the changed entry's own hash is still caught by the next entry."""
+    import json
+
+    from smart_credit.audit_log import _entry_hash
+
+    log = make_log(tmp_path)
+    for _ in range(3):
+        add_entry(log)
+    entries = log.read_all()
+    forged = {k: v for k, v in entries[1].items() if k != "entry_hash"}
+    forged["output"] = "decline"
+    entries[1] = {**forged, "entry_hash": _entry_hash(forged)}
+    log.path.write_text("".join(json.dumps(e, sort_keys=True) + "\n" for e in entries))
+    assert log.verify() is False

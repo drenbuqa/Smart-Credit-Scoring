@@ -74,6 +74,15 @@ class DataExportService:
             now=now,
         )
 
+    def export_for_token(self, token):
+        """Export the data of whoever owns this token. The web endpoint uses this."""
+        customer = self._customer_for_token(token)
+        if customer is None:
+            self._log("unknown", "data_export_denied", "denied", self._clock(),
+                      {"reason": "unknown or missing token"})
+            raise AccessDenied("Invalid or missing access token.")
+        return self.export(token=token, subject_id=customer)
+
     def export(self, *, token, subject_id):
         """Return all data about subject_id as a JSON string, or raise ExportError."""
         now = self._clock()
