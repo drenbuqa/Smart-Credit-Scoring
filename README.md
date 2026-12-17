@@ -17,3 +17,29 @@ A smart loan review system. It scores loan applications, sends uncertain or risk
 1. Decision audit log
 2. Human review queue
 3. Data export API
+
+## Step 5. Law map
+
+Each part of the system, the law and article it supports, and where to find the code and the tests.
+
+| Component | Law and article | Code | Tests |
+|---|---|---|---|
+| Decision audit log | AI Act Art 12 (record keeping), GDPR Art 5(1)(c) (data minimisation), GDPR Art 22 | `src/smart_credit/audit_log.py` | `tests/compliance/test_audit_log.py` |
+| Human review queue | GDPR Art 22 (human intervention, right to contest), AI Act Art 14 (human oversight) | `src/smart_credit/review_queue.py` | `tests/compliance/test_review_queue.py` |
+| Review queue linked to audit log | AI Act Art 12 and Art 14, GDPR Art 22 | `src/smart_credit/review_queue.py` | `tests/compliance/test_review_audit_link.py` |
+| Data export API | GDPR Art 15 (access) and Art 20 (portability), Data Act Art 4 and 5 as a design guide | `src/smart_credit/data_export.py` | `tests/compliance/test_data_export.py` |
+| Decision with main factors | GDPR Art 15(1)(h) (meaningful information about the logic) | `src/smart_credit/decision.py` | `tests/test_baseline.py` |
+| Baseline scorecard | GDPR Art 22 (transparent, rule based decision) | `src/smart_credit/baseline.py` | `tests/test_baseline.py` |
+| Compliance check in CI | Supports AI Act Art 17 (quality management and testing) | `.github/workflows/ci.yml` | `tests/compliance/` |
+
+## What the tests prove
+
+- The audit log detects a changed or deleted entry in the middle of the log, and stores no raw personal data.
+- The review queue never closes a case without a reviewer and a written reason, and sends low confidence, contested and declined decisions to a person.
+- Every human review is recorded in the audit log before the case closes.
+- A customer can only export their own data, exports are limited to 3 per hour, and every attempt is logged.
+
+## Known limits
+
+- The audit log detects changes and deletions in the middle of the log. If the last entries are removed from the end of the file, the chain alone does not detect it. A real system would also store the latest hash somewhere separate.
+- Access tokens and the review queue are kept in memory, because this is a prototype.
